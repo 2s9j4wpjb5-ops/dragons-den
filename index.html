@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragons' Den: Invent it!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: bold TV-show energy for groups of 12-year-olds, but every instruction calm and clear.
+IDEA: the Dragons' Den studio – a group's project file that grows into their pitch cards.
+PICTURE: the live workspace itself (forms, idea machine, stopwatch, cards) under a dragon-gold header band.
+COLOUR and TYPE: deep plum studio dominant, dragon gold accent, fire red for actions; Fredoka + Nunito.
+LAYOUT: top bar with group and phase trail, one phase card at a time, back/next at the bottom.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f6f1fa,#170f1f);--ink:light-dark(#231a2b,#efe6f6);--card:light-dark(#fff,#221830);--soft:light-dark(#f4eef8,#2c2039);--line:light-dark(#e0d3ea,#3e2f4f);--plum:#3b1f5c;--plum-d:#27123f;--gold:#f5b82e;--gold-d:#c98d0e;--fire:#e2482d;--fire-d:#a8301b;--ok:#2e9e57;--mute:light-dark(#6c5f78,#b7a8c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.band{background:var(--plum);color:#fff;padding:12px max(14px,calc((100vw - 980px)/2)) 10px}
+.band .row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.band h1{font:700 clamp(20px,3vw,28px)/1.05 Fredoka,sans-serif;margin:0;flex:1 1 auto;color:var(--gold)}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font:600 15px Fredoka,sans-serif;white-space:nowrap}
+.trail{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.trail button{flex:none;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:12px;height:44px;padding:0 12px;font:600 15px Fredoka,sans-serif;cursor:pointer}
+.trail button.cur{background:var(--gold);color:#2b1a00;border-color:var(--gold)}
+.trail button.done:not(.cur){border-color:var(--gold)}
+.trail button.lock{opacity:.5}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.05)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tag{font:700 13px Nunito,sans-serif;border-radius:999px;padding:3px 10px;background:var(--soft);border:1px solid var(--line)}
+.tag.t{background:var(--gold);border-color:var(--gold);color:#2b1a00}
+h2{font:700 clamp(26px,4vw,36px)/1.1 Fredoka,sans-serif;margin:2px 0 8px;text-wrap:balance}
+h3{font:600 20px Fredoka,sans-serif;margin:16px 0 6px}
+.instr{font-size:18px;margin:0 0 4px}.de{font-size:15px;color:var(--mute);margin:0 0 12px}.de::before{content:"🇩🇪 "}
+.btn{border:0;border-radius:14px;background:var(--fire);color:#fff;font:700 19px Fredoka,sans-serif;padding:10px 22px;min-height:50px;box-shadow:0 4px 0 var(--fire-d);cursor:pointer}
+.btn.gold{background:var(--gold);color:#2b1a00;box-shadow:0 4px 0 var(--gold-d)}
+.btn.plum{background:var(--plum);box-shadow:0 4px 0 var(--plum-d)}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+label.f{display:block;font-weight:800;margin:12px 0 4px}
+label.f small{font-weight:700;color:var(--mute)}
+input[type=text],textarea,select{width:100%;font:700 17px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:84px;resize:vertical;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.box{border-radius:16px;padding:12px 14px;background:var(--soft);border:2px solid var(--line)}
+.box b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.role{border-radius:16px;padding:12px;background:var(--soft);border:2px solid var(--line)}
+.role .ic{font-size:30px}.role b{display:block;font:600 19px Fredoka,sans-serif}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:6px 0}
+.machine{background:var(--plum);color:#fff;border-radius:20px;padding:18px;text-align:center;margin:10px 0}
+.machine .em{font-size:64px;line-height:1.1}
+.machine h4{font:700 clamp(24px,4vw,32px)/1.1 Fredoka,sans-serif;margin:6px 0;color:var(--gold)}
+.machine p{margin:4px auto 12px;max-width:46ch}
+.machine.spin .em{animation:sp .5s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:2px solid var(--plum);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:700 15px Nunito,sans-serif;cursor:pointer;min-height:40px}
+.chip:active{background:var(--gold)}
+.part{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0;background:var(--soft)}
+.part h3{margin:0 0 4px}
+.lockbox{text-align:center;padding:20px;border-radius:18px;background:var(--soft);border:3px dashed var(--gold)}
+.lockbox .big{font-size:64px}
+.timer{background:var(--plum);color:#fff;border-radius:20px;padding:18px;text-align:center}
+.timer .t{font:700 clamp(64px,14vw,120px)/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.timer .s{font:600 20px Fredoka,sans-serif;min-height:30px}
+.checks label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:700}
+.checks input{width:26px;height:26px;flex:none;margin-top:1px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.pc{border-radius:18px;background:#fffbea;color:#2b1a00;border:3px solid var(--gold);padding:14px 16px;box-shadow:0 4px 0 var(--gold-d)}
+.pc .n{font:700 14px Nunito;text-transform:uppercase;letter-spacing:.04em;color:#8a5a00}
+.pc h4{font:700 22px Fredoka,sans-serif;margin:2px 0 6px}
+.pc p{font:700 20px/1.4 Nunito,sans-serif;margin:0;white-space:pre-wrap}
+.hint{font-size:15px;color:var(--mute)}
+.ok{color:var(--ok);font-weight:800}
+.saved{font-size:13px;color:var(--mute)}
+.conf{position:fixed;width:10px;height:14px;top:-20px;z-index:30;pointer-events:none;animation:fall 1.3s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.conf,.machine.spin .em{animation:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="row1"><h1>🐉 Dragons' Den: Invent it!</h1><span class="pill" id="gp">Group: –</span></div>
+  <nav class="trail" id="trail" aria-label="Phases"></nav>
+</header>
+<div class="wrap"><main class="card" id="card"></main></div>
+
+<script>
+{
+const CODE="GOLD"; // teacher's Bank Check code
+const PH=[{id:"team",t:"0 Team"},{id:"mission",t:"Mission"},{id:"invent",t:"1 Invent"},{id:"bank",t:"🏦 Bank"},{id:"create",t:"2 Create"},{id:"practise",t:"3 Practise"},{id:"cards",t:"🗂️ Pitch cards"}];
+const ROLES=[["👔","CEO","leads the group, starts the pitch, makes sure everybody speaks"],["🎨","Designer","is responsible for the poster or the slides"],["📚","Language Boss","checks the English and helps with the speaking cards"],["⏱️","Time Manager","watches the time and times the pitch (3–4 min)"]];
+const IDEAS=[["🎒","Smart schoolbag","It follows you, carries your books and tells you what you have forgotten."],["🤖","Homework buddy","A small robot that explains your homework – but never does it for you."],["👟","Rocket trainers","Shoes that help you run super fast in P.E. and always find the way home."],["🍬","Flavour gum","Chewing gum that changes its taste every 5 minutes: pizza, strawberry, chips …"],["⏰","Sleepy alarm","An alarm clock that makes breakfast and only stops when you are in the shower."],["📱","Phone pillow","A pillow that takes your phone at 9 p.m. and gives it back in the morning."],["🐶","Pet translator","A collar that translates what your dog or cat says."],["🧃","Never-lost bottle","A water bottle that beeps when you forget it at school."],["🎮","Gaming chair 3000","A chair that massages you, cools you and orders pizza."],["👕","Mood T-shirt","A T-shirt that changes its colour when your mood changes."],["🛏️","Tidy-up bed","A bed that makes itself and tidies your room while you sleep."],["☂️","Drone umbrella","An umbrella that flies over your head – your hands are free!"]];
+const PLAN=[["name","🏷️ Name of our product","e.g. The Sock Finder",false],["slogan","📣 Slogan (short and catchy!)","e.g. Never lose a sock again!",false],["problem","😫 Which problem does it solve?","Every morning teenagers …",true],["what","⚙️ What can it do? (3 things)","1) It can …  2) …  3) …",true],["who","👧👦 Who is it for?","It's perfect for …",false],["price","💶 Price in the shop","€ …",false],["special","⭐ Why is it special? Why is it better?","It's better than … because …",true],["done","🛠️ What have we already done?","We have tested … / We have built …",true],["deal","💰 Our deal: How much money do you want? What for?","We would like € … for …",true]];
+const PARTS=[["hello","1 👋 Hello & the problem",["Hello, dragons!","We are … and our company is called …","Do you know this problem?","Have you ever …?","Every morning …"]],
+ ["product","2 💡 Our product",["We have invented …","It's called …","Our slogan is …","Look at this!"]],
+ ["how","3 ⚙️ How it works",["It can …","You just have to …","First …, then …, finally …","It also …"]],
+ ["why","4 ⭐ Why buy it?",["It's perfect for …","It only costs …","It's better than … because …","We have tested it and …"]],
+ ["deal","5 💰 Our deal",["We would like € … for …","With your money, we can …","Are you in?","Thank you for listening!"]]];
+const QS=["How much does it cost to make it?","Who will buy it?","Is it safe?","Why should I give you my money?"];
+const KEY="dragons-den-v1";
+let S={group:"",members:["","","",""],roles:["CEO","Designer","Language Boss","Time Manager"],plan:{},bank:false,parts:{},who:{},form:"",check:[],ans:{},cur:0,idea:null};
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x)S=Object.assign(S,x)}catch(e){}
+let saveT=null;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const members=()=>S.members.map((m,i)=>({m:m.trim(),i})).filter(x=>x.m);
+function confetti(){const cols=["#f5b82e","#e2482d","#3b1f5c","#2e9e57"];for(let i=0;i<30;i++){const c=document.createElement("i");c.className="conf";c.style.left=Math.random()*94+"vw";c.style.background=cols[i%4];c.style.animationDelay=Math.random()*.3+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),1800)}}
+let AC=null;function snd(f,d){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function head(tags,title,en,de){return '<div class="meta">'+tags.map(t=>'<span class="tag'+(t[1]?" t":"")+'">'+esc(t[0])+"</span>").join("")+"</div><h2>"+esc(title)+'</h2><p class="instr">'+esc(en)+'</p><p class="de">'+esc(de)+"</p>"}
+function nav(){return '<div class="nav"><button class="btn ghost" id="prev">◀ Back</button><button class="btn" id="nxt">Next ▶</button></div>'}
+function bindNav(){const p=$("prev"),n=$("nxt");if(p)p.onclick=()=>go(S.cur-1);if(n)n.onclick=()=>go(S.cur+1)}
+function go(i){i=Math.max(0,Math.min(PH.length-1,i));if(i>=4&&!S.bank){i=3}S.cur=i;save();render();scrollTo({top:0,behavior:"smooth"})}
+function trail(){$("trail").innerHTML=PH.map((p,i)=>'<button class="'+(i===S.cur?"cur ":"")+(i<S.cur?"done ":"")+(i>=4&&!S.bank?"lock":"")+'" data-i="'+i+'">'+(i>=4&&!S.bank?"🔒 ":"")+esc(p.t)+"</button>").join("");
+ $("trail").querySelectorAll("button").forEach(b=>b.onclick=()=>go(+b.dataset.i));const t=$("trail"),c=t.querySelector(".cur");if(c)t.scrollLeft=c.offsetLeft-t.clientWidth/2+c.offsetWidth/2;
+ $("gp").textContent="Group: "+(S.group||"–")}
+function render(){trail();const c=$("card");({team:rTeam,mission:rMission,invent:rInvent,bank:rBank,create:rCreate,practise:rPractise,cards:rCards})[PH[S.cur].id](c)}
+// ---- team
+function rTeam(c){c.innerHTML=head([["Start · 5 min",1],["📱 one iPad per group"]],"Your team","Give your company a name. Write your names and choose a role for everybody.","Gebt eurer Firma einen Namen, tragt eure Namen ein und verteilt die Rollen.")+
+ '<label class="f" for="gname">🏢 Our company name</label><input type="text" id="gname" maxlength="30" value="'+esc(S.group)+'" placeholder="e.g. Crazy Ideas Ltd.">'+
+ '<h3>👥 Members & roles</h3>'+S.members.map((m,i)=>'<div class="mem"><input type="text" data-m="'+i+'" maxlength="20" value="'+esc(m)+'" placeholder="Name '+(i+1)+(i===3?" (if you are 4)":"")+'"><select data-r="'+i+'">'+ROLES.map(r=>'<option'+(S.roles[i]===r[1]?" selected":"")+">"+r[1]+"</option>").join("")+"</select></div>").join("")+
+ '<div class="roles">'+ROLES.map(r=>'<div class="role"><span class="ic">'+r[0]+"</span><b>"+r[1]+"</b>"+esc(r[2])+"</div>").join("")+'</div><p class="hint">Group of 3? The CEO is also the Time Manager.</p>'+nav();
+ $("gname").oninput=e=>{S.group=e.target.value;save();$("gp").textContent="Group: "+(S.group||"–")};
+ c.querySelectorAll("[data-m]").forEach(x=>x.oninput=e=>{S.members[+x.dataset.m]=e.target.value;save()});
+ c.querySelectorAll("[data-r]").forEach(x=>x.onchange=e=>{S.roles[+x.dataset.r]=e.target.value;save()});bindNav()}
+// ---- mission
+function rMission(c){c.innerHTML=head([["Mission",1]],"Invent it – and sell it!","The dragons are rich business people. They want new inventions for teenagers. Invent a product, give it a name and a slogan and pitch it to the dragons on Monday!","Erfindet ein Produkt für Jugendliche und stellt es am Montag den „Drachen“ (Investoren) vor.")+
+ '<div class="grid2"><div class="box"><b>📋 The rules</b><br>⏱️ Your pitch is 3–4 minutes.<br>👥 Everybody speaks.<br>🖼️ You choose: a poster or slides on the iPad (max. 5 slides).<br>🗣️ Speak freely – use your pitch cards from this app, don\'t read.<br>❓ The dragons ask questions after your pitch.</div>'+
+ '<div class="box"><b>🗓️ Today</b><br><b>1 Invent</b> (20 min): idea + business plan<br><b>🏦 Bank check</b>: your teacher gives you the code<br><b>2 Create</b> (35 min): poster / slides + pitch parts<br><b>3 Practise</b> (15 min): stopwatch + checklist<br><b>🗂️ Pitch cards</b>: your cards for Monday</div></div>'+
+ '<div class="box" style="margin-top:12px"><b>🏆 On Monday</b><br>Your class are the dragons. They vote for the best product – the winner gets the title <b>Dragons\' Choice</b>!</div>'+nav();bindNav()}
+// ---- invent
+function rInvent(c){const d=S.idea!=null?IDEAS[S.idea]:null;
+ c.innerHTML=head([["Phase 1 · 20 min",1],["Group"]],"Phase 1: Invent!","Think: Which problems do teenagers have at school, at home, in their free time? Find a crazy but useful idea. No idea? Try the idea machine! Then fill in your business plan.","Welche Probleme haben Jugendliche? Findet eine verrückte, aber nützliche Idee. Keine Idee? Probiert die Ideenmaschine. Füllt dann euren Business Plan aus.")+
+ '<div class="machine" id="mach"><div class="em">'+(d?d[0]:"🎰")+"</div><h4>"+esc(d?d[1]:"The idea machine")+"</h4><p>"+esc(d?d[2]:"Tap the button for an idea. You can use it, change it – or invent something completely new!")+'</p><button class="btn gold" id="spin">🎲 Give us an idea!</button></div>'+
+ "<h3>📝 Our business plan</h3>"+PLAN.map(p=>'<label class="f" for="p_'+p[0]+'">'+esc(p[1])+"</label>"+(p[3]?'<textarea id="p_'+p[0]+'" placeholder="'+esc(p[2])+'">'+esc(S.plan[p[0]]||"")+"</textarea>":'<input type="text" id="p_'+p[0]+'" value="'+esc(S.plan[p[0]]||"")+'" placeholder="'+esc(p[2])+'">')).join("")+
+ '<p class="saved">💾 Everything is saved automatically on this iPad.</p>'+nav();
+ PLAN.forEach(p=>$("p_"+p[0]).oninput=e=>{S.plan[p[0]]=e.target.value;save()});
+ $("spin").onclick=()=>{const m=$("mach");m.classList.add("spin");let k=0;const iv=setInterval(()=>{const r=Math.floor(Math.random()*IDEAS.length);m.querySelector(".em").textContent=IDEAS[r][0];snd(300+k*40,.05);if(++k>10){clearInterval(iv);let n;do{n=Math.floor(Math.random()*IDEAS.length)}while(n===S.idea&&IDEAS.length>1);S.idea=n;save();m.classList.remove("spin");snd(880,.2);rInvent(c)}},90)};bindNav()}
+// ---- bank
+function rBank(c){const filled=PLAN.filter(p=>(S.plan[p[0]]||"").trim().length>1).length;
+ c.innerHTML=head([["Bank check",1]],"🏦 Bank check","Show your business plan to your teacher. Your teacher checks it and types in the secret code. Then Phase 2 opens!","Zeigt eurer Lehrkraft den Business Plan. Sie gibt den Code ein – dann geht Phase 2 auf.")+
+ (S.bank?'<div class="lockbox"><div class="big">✅</div><h3>Approved! You have the OK from the bank.</h3><p>Go on to Phase 2.</p></div>':
+ '<div class="lockbox"><div class="big">🔒</div><p><b>'+filled+" / "+PLAN.length+"</b> boxes of your business plan are filled in."+(filled<PLAN.length?" Fill in all boxes first!":" ✔ Ready for the check!")+'</p><label class="f" for="code" style="text-align:left">Teacher: type the code</label><input type="text" id="code" autocomplete="off" autocapitalize="characters" style="max-width:260px;text-align:center"><p id="cfb" class="hint"></p><button class="btn gold" id="ck">Unlock Phase 2</button></div>')+
+ '<h3>📋 Your plan</h3><div class="box">'+PLAN.map(p=>"<div><b>"+esc(p[1])+":</b> "+(esc(S.plan[p[0]]||"–")).replace(/\n/g,"<br>")+"</div>").join("")+"</div>"+nav();
+ if(!S.bank)$("ck").onclick=()=>{if($("code").value.trim().toUpperCase()===CODE){S.bank=true;save();confetti();snd(660,.15);setTimeout(()=>snd(990,.2),100);render()}else{$("cfb").textContent="❌ Wrong code. Ask your teacher.";snd(180,.2)}};bindNav();
+ if(!S.bank)$("nxt").disabled=true}
+// ---- create
+function rCreate(c){const ms=members();
+ c.innerHTML=head([["Phase 2 · 35 min",1],["Group"]],"Phase 2: Create your pitch!","Your pitch has 5 parts. For every part: choose who speaks and write key words (no long sentences!). Tap a phrase to add it. At the same time, the Designer makes the poster or the slides.","Euer Pitch hat 5 Teile. Wählt für jeden Teil, wer spricht, und schreibt Stichworte. Tippt auf eine Wendung, um sie einzufügen. Parallel gestaltet der Designer Plakat oder Folien.")+
+ '<div class="grid2"><div class="box"><b>🖼️ Poster</b><br>Big title, big drawing in the middle, few words, colours! Everybody can read it from the back.</div><div class="box"><b>📱 Slides</b><br>Max. 5 slides (one for each part). Big pictures, few words, font size 28+.</div></div>'+
+ '<label class="f">We present with … <select id="form" style="max-width:260px;display:inline-block;margin-left:8px"><option value="">– choose –</option><option'+(S.form==="a poster"?" selected":"")+'>a poster</option><option'+(S.form==="slides on the iPad"?" selected":"")+'>slides on the iPad</option></select></label>'+
+ PARTS.map(p=>'<div class="part"><h3>'+esc(p[1])+'</h3><label class="f" for="w_'+p[0]+'">🎤 Who speaks?</label><select id="w_'+p[0]+'"><option value="">– choose –</option>'+ms.map(x=>'<option'+(S.who[p[0]]===x.m?" selected":"")+">"+esc(x.m)+"</option>").join("")+'</select><label class="f" for="k_'+p[0]+'">🗂️ Key words <small>(tap a phrase to add it)</small></label><div class="chips">'+p[2].map(ph=>'<button class="chip" data-p="'+p[0]+'">'+esc(ph)+"</button>").join("")+'</div><textarea id="k_'+p[0]+'">'+esc(S.parts[p[0]]||"")+"</textarea></div>").join("")+
+ (ms.length?"":'<p class="hint">Tip: write your names on the Team page to choose speakers.</p>')+'<p class="saved">💾 Saved automatically.</p>'+nav();
+ $("form").onchange=e=>{S.form=e.target.value;save()};
+ PARTS.forEach(p=>{$("k_"+p[0]).oninput=e=>{S.parts[p[0]]=e.target.value;save()};$("w_"+p[0]).onchange=e=>{S.who[p[0]]=e.target.value;save()}});
+ c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const t=$("k_"+b.dataset.p);t.value=(t.value&&!t.value.endsWith("\n")?t.value+"\n":t.value)+b.textContent;S.parts[b.dataset.p]=t.value;save();t.focus()});bindNav()}
+// ---- practise
+let T0=null,TI=null,TE=0;
+function rPractise(c){const checks=["Our pitch is 3–4 minutes long.","Everybody speaks.","We speak freely and only use key words.","We speak loudly and slowly and look at the dragons.","Our poster / slides are finished and easy to read.","We are ready for dragon questions."];
+ c.innerHTML=head([["Phase 3 · 15 min",1],["Group"]],"Phase 3: Practise your pitch!","Practise your pitch twice. The Time Manager starts the stopwatch. Then tick the checklist and prepare answers to the dragon questions.","Probt euren Pitch zweimal. Der Time Manager stoppt die Zeit. Hakt dann die Checkliste ab und bereitet Antworten auf die Fragen vor.")+
+ '<div class="timer"><div class="t" id="tt">0:00</div><div class="s" id="ts">Goal: 3:00 – 4:00</div><div style="margin-top:10px"><button class="btn gold" id="tgo">▶ Start</button> <button class="btn ghost" id="tre">↺ Reset</button></div></div>'+
+ '<h3>✅ Checklist</h3><div class="checks">'+checks.map((t,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(S.check.includes(i)?" checked":"")+"> "+esc(t)+"</label>").join("")+"</div>"+
+ "<h3>🐉 Be ready for the dragons' questions</h3>"+QS.map((q,i)=>'<label class="f" for="a'+i+'">❓ '+esc(q)+'</label><input type="text" id="a'+i+'" value="'+esc(S.ans[i]||"")+'" placeholder="Our answer …">').join("")+nav();
+ const show=()=>{if(!$("tt"))return;const s=Math.floor(TE/1000),m=Math.floor(s/60),ss=String(s%60).padStart(2,"0");$("tt").textContent=m+":"+ss;$("ts").textContent=s<180?"Goal: 3:00 – 4:00":s<=240?"✅ Perfect length!":"⚠️ Too long – make it shorter!";$("ts").style.color=s<180?"":s<=240?"#7be0a0":"#ffb3a6"};
+ show();$("tgo").textContent=TI?"⏸ Stop":"▶ Start";
+ $("tgo").onclick=()=>{if(TI){clearInterval(TI);TI=null;$("tgo").textContent="▶ Start"}else{T0=Date.now()-TE;TI=setInterval(()=>{TE=Date.now()-T0;show()},250);$("tgo").textContent="⏸ Stop"}};
+ $("tre").onclick=()=>{clearInterval(TI);TI=null;TE=0;show();$("tgo").textContent="▶ Start"};
+ c.querySelectorAll(".checks input").forEach(b=>b.onchange=()=>{const i=+b.dataset.i;S.check=b.checked?[...S.check,i]:S.check.filter(x=>x!==i);save();if(S.check.length===checks.length)confetti()});
+ QS.forEach((q,i)=>$("a"+i).oninput=e=>{S.ans[i]=e.target.value;save()});bindNav()}
+// ---- cards
+function rCards(c){const txt=()=>["🐉 "+(S.group||"Our company")+" – "+(S.plan.name||"")+" – "+(S.plan.slogan||""),...PARTS.map(p=>p[1]+" ("+(S.who[p[0]]||"?")+"):\n"+(S.parts[p[0]]||"")),"Dragon questions:",...QS.map((q,i)=>q+" → "+(S.ans[i]||""))].join("\n\n");
+ c.innerHTML=head([["For Monday",1]],"🗂️ Our pitch cards","These are your key-word cards. On Monday, open this page on the same iPad – or copy everything into the Notes app. Practise your part at home!","Das sind eure Stichwortkarten für Montag. Öffnet die Seite am Montag auf demselben iPad oder kopiert alles in die Notizen-App. Übt euren Teil zu Hause!")+
+ '<div class="box" style="margin-bottom:12px"><b>'+esc(S.plan.name||"Our product")+"</b> – <i>"+esc(S.plan.slogan||"")+"</i> · by "+esc(S.group||"our company")+(S.form?" · with "+esc(S.form):"")+"</div>"+
+ '<div class="pcards">'+PARTS.map(p=>'<div class="pc"><div class="n">'+esc(S.who[p[0]]||"Who?")+"</div><h4>"+esc(p[1])+"</h4><p>"+esc(S.parts[p[0]]||"– no key words yet –")+"</p></div>").join("")+"</div>"+
+ '<div class="nav"><button class="btn ghost" id="prev">◀ Back</button><button class="btn plum" id="copy">📋 Copy everything</button></div><p class="hint" id="cfb"></p>'+
+ '<div class="box" style="margin-top:14px"><b>🏠 Homework</b><br>Practise YOUR part at home: say it out loud 3 times. Bring a drawing or a model of your product if you like! 🎨</div>'+
+ '<p class="hint" style="margin-top:14px">New group on this iPad? <button class="btn ghost" id="reset" style="min-height:40px;font-size:15px;padding:6px 14px">Start a new project</button></p>';
+ $("prev").onclick=()=>go(S.cur-1);
+ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(txt());$("cfb").textContent="✅ Copied! Paste it into the Notes app."}catch(e){$("cfb").textContent="Copying is not possible here – please take a screenshot instead."}};
+ let armed=false;$("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Tap again: delete everything";return}S={group:"",members:["","","",""],roles:["CEO","Designer","Language Boss","Time Manager"],plan:{},bank:false,parts:{},who:{},form:"",check:[],ans:{},cur:0,idea:null};save();render()}}
+render();
+}
+</script>
+</body>
+</html>
